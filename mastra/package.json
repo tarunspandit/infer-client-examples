@@ -1,0 +1,11 @@
+{
+  "name": "infer-mastra-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": { "test": "node --test test_agent.mjs" },
+  "dependencies": {
+    "@ai-sdk/openai": "4.0.134",
+    "@mastra/core": "1.89.0"
+  }
+}

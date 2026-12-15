@@ -1,6 +1,6 @@
 # Infer by Flow7 client examples
 
-Use [GPT-6.3 Astra](https://infer.flow7.org/models/gpt-6.3-astra?utm_source=github&utm_medium=referral&utm_campaign=infer-client-examples&utm_content=astra-prices) with OpenCode, Zed, the LLM CLI, Python or JavaScript. [Infer by Flow7](https://infer.flow7.org/) accepts the full model ID `infer/gpt-6.3-astra:low-cost` at `https://infer.flow7.org/v1/responses`.
+Use [GPT-6.3 Astra](https://infer.flow7.org/models/gpt-6.3-astra?utm_source=github&utm_medium=referral&utm_campaign=infer-client-examples&utm_content=astra-prices) with OpenCode, Zed, Mastra, the LLM CLI, Python or JavaScript. [Infer by Flow7](https://infer.flow7.org/) accepts the full model ID `infer/gpt-6.3-astra:low-cost` at `https://infer.flow7.org/v1/responses`.
 
 ## Check prices and availability without a key
 
@@ -23,6 +23,7 @@ The script reads the public [catalog](https://infer.flow7.org/api/public/catalog
 | [OpenCode 2](#use-the-models-in-opencode) | [opencode.json](opencode-2/opencode.json) | `python3 discover.py gpt-6.3-astra --format opencode` |
 | [Zed](#use-astra-in-zed) | [settings.json](zed/settings.json) | `python3 discover.py gpt-6.3-astra --format zed` |
 | [LLM CLI](#use-astra-with-the-llm-cli) | [extra-openai-models.yaml](llm/extra-openai-models.yaml) | `python3 discover.py gpt-6.3-astra --format llm` |
+| [Mastra](#run-one-mastra-agent-step) | [agent.mjs](mastra/agent.mjs) | Defaults to `infer/gpt-6.3-astra:low-cost` |
 | [JavaScript](#one-responses-request-with-javascript) | [responses.mjs](responses.mjs) | Set `INFER_MODEL` to a listed selector |
 | [Python](#one-responses-request-with-python) | [responses.py](responses.py) | Set `INFER_MODEL` to a listed selector |
 
@@ -50,6 +51,24 @@ llm models -m infer/gpt-6.3-astra:low-cost
 llm keys set infer
 llm -m infer/gpt-6.3-astra:low-cost --no-stream --no-log -o max_tokens 1024 "What is a regression test?"
 ```
+
+## Run one Mastra agent step
+
+The [Mastra example](mastra/agent.mjs) passes an [AI SDK model directly to Mastra](https://mastra.ai/models#custom-base-url). This lets you use the full Infer selector even if your local model picker has an older list. Use Node.js 22.13 or newer. Install the dependencies and run the offline tests first.
+
+```bash
+cd mastra
+npm ci --ignore-scripts
+npm test
+```
+
+For one **paid** request, set `INFER_API_KEY` and run the following command from `mastra/`. To try a different Low cost model, set `INFER_MODEL` to a full selector from `discover.py`.
+
+```bash
+node agent.mjs "What is a regression test?"
+```
+
+The sample creates a single-use agent. It permits one HTTP request, limits output to 1,024 tokens and stops waiting after 90 seconds. Check your wallet usage before trying again if the request times out.
 
 ## One Responses request with JavaScript
 
