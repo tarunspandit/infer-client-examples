@@ -23,13 +23,15 @@ test('one bounded request uses exact endpoint, model and auth', async () => {
   assert.equal(calls, 1);
   assert.deepEqual(h.logs, ['A regression breaks previously working behavior.']);
 });
-test('Sol selector can be chosen explicitly', async () => {
-  const h = harness(async (_, options) => {
-    assert.equal(JSON.parse(options.body).model, 'infer/gpt-5.6-sol:low-cost');
-    return { ok: true, json: async () => fixture };
-  }, { env: { INFER_API_KEY: 'test-only', INFER_MODEL: 'infer/gpt-5.6-sol:low-cost' } });
-  assert.equal(await main(h.options), 0);
-});
+for (const model of ['infer/gpt-5.6-sol:low-cost', 'infer/gpt-6.3-astra:low-cost']) {
+  test('explicit selector ' + model, async () => {
+    const h = harness(async (_, options) => {
+      assert.equal(JSON.parse(options.body).model, model);
+      return { ok: true, json: async () => fixture };
+    }, { env: { INFER_API_KEY: 'test-only', INFER_MODEL: model } });
+    assert.equal(await main(h.options), 0);
+  });
+}
 for (const extra of [{ env: {} }, { args: [] }]) {
   test(`missing ${extra.env ? 'key' : 'prompt'} makes no request`, async () => {
     const h = harness(() => { throw Error('must not call transport'); }, extra);

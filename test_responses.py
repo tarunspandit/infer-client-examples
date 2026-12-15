@@ -31,6 +31,16 @@ class ResponsesExampleTest(unittest.TestCase):
         self.assertEqual(output.getvalue().strip(), "A regression breaks existing behavior.")
         send.assert_called_once()
 
+    def test_astra_63_override(self):
+        selector = "infer/gpt-6.3-astra:low-cost"
+        body = io.BytesIO(b'{"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":"OK"}]}]}')
+        with patch.dict("os.environ", {"INFER_API_KEY": "offline", "INFER_MODEL": selector}), \
+             patch("sys.argv", ["responses.py", "Hello"]), \
+             patch("responses.urlopen", return_value=body) as send, redirect_stdout(io.StringIO()):
+            self.assertEqual(responses.main(), 0)
+        self.assertEqual(json.loads(send.call_args.args[0].data)["model"], selector)
+        send.assert_called_once()
+
     def test_missing_key_never_sends(self):
         with patch.dict("os.environ", {}, clear=True), patch("responses.urlopen") as send, redirect_stderr(io.StringIO()):
             self.assertEqual(responses.main(), 2)

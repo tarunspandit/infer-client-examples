@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "infer/gpt-6.3-astra:low-cost",
+  "providers": {
+    "infer": {
+      "name": "Infer by Flow7",
+      "env": [
+        "INFER_API_KEY"
+      ],
+      "package": "@opencode/ai/providers/openai/responses",
+      "settings": {
+        "baseURL": "https://infer.flow7.org/v1"
+      },
+      "models": {
+        "gpt-6.3-astra:low-cost": {
+          "name": "GPT-6.3 Astra · Low cost"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+- model_id: "infer/gpt-6.3-astra:low-cost"
+  model_name: "infer/gpt-6.3-astra:low-cost"
+  api_base: "https://infer.flow7.org/v1"
+  api_key_name: infer
+  responses: true
+  supports_tools: true

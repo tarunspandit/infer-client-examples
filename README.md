@@ -1,89 +1,86 @@
-# Infer client examples
+# Infer by Flow7 client examples
 
-Run **GPT-6 Astra** and **GPT-5.6 Sol** through **[Infer by Flow7](https://infer.flow7.org/)** using pay-as-you-go wallet credit. The currently available **Low cost** options offer these USD rates per million tokens:
+Use [GPT-6.3 Astra](https://infer.flow7.org/models/gpt-6.3-astra?utm_source=github&utm_medium=referral&utm_campaign=infer-client-examples&utm_content=astra-prices) with OpenCode, Zed, the LLM CLI, Python or JavaScript. [Infer by Flow7](https://infer.flow7.org/) accepts the full model ID `infer/gpt-6.3-astra:low-cost` at `https://infer.flow7.org/v1/responses`.
 
-- **GPT-6 Astra:** $1.18 input, $0.12 cached input, and $4.42 output per million tokens.
-- **GPT-5.6 Sol:** $0.59 input, $0.06 cached input, and $2.65 output per million tokens.
+## Check prices and availability without a key
 
-**[Start with Infer: create your account, add wallet credit, and connect OpenCode](https://infer.flow7.org/opencode?utm_source=github&utm_medium=referral&utm_campaign=infer-organic-202609&utm_content=c01-github-client-examples).**
+From the repository root, run [discover.py](discover.py) with Python 3.9 or newer. It needs only the standard library.
 
-Prices and availability were checked against the [public Infer catalog](https://infer.flow7.org/api/public/catalog) on September 12, 2026 UTC. These are the Low cost options with Standard privacy, text input/output, a 131,072-token context limit, and a 16,384-token output limit. Cache-write rates are $1.48 for Astra and $0.74 for Sol per million tokens when applicable. Check the live catalog and current product terms before funding or choosing a model; availability and rates can change.
+```bash
+python3 discover.py gpt-6.3-astra
+python3 discover.py
+python3 discover.py --format json
+```
 
-This is a small client example repository published by Tarun Pandit from Infer's side. It is not an endorsement or partnership announcement from OpenAI, OpenCode, or Models.dev.
+The first command shows Astra's current input and output prices in USD per million tokens. The others list eligible models or return the same data as JSON. For cache rates and other charges, follow the pricing link in the output. You can also look up [GPT-6.2 Astra](https://infer.flow7.org/models?model=gpt-6.2-astra) and [Gemini 4 Neon](https://infer.flow7.org/models/gemini-4-neon).
+
+The script reads the public [catalog](https://infer.flow7.org/api/public/catalog) and [status](https://infer.flow7.org/api/public/status) each time. It lists operational Low cost routes with token prices, streaming, tools and Responses support. It never reads your API key, runs inference, writes configuration files or switches to a different route. It stops if either feed is over an hour old.
 
 ## Choose an example
 
-- [JavaScript setup and first request](#one-responses-request-with-javascript): Node.js built-in fetch, no packages, one bounded request. [View source](responses.mjs).
-- [Python setup and first request](#one-responses-request-with-python): one request, no third-party packages, explicit output cap, and no automatic retry. [View source](responses.py).
-- [OpenCode setup](#use-the-models-in-opencode): both exact Low cost selectors with an environment-based API key. [View configuration](opencode.json).
+| Client | Example | Get a current configuration |
+| --- | --- | --- |
+| [OpenCode 2](#use-the-models-in-opencode) | [opencode.json](opencode-2/opencode.json) | `python3 discover.py gpt-6.3-astra --format opencode` |
+| [Zed](#use-astra-in-zed) | [settings.json](zed/settings.json) | `python3 discover.py gpt-6.3-astra --format zed` |
+| [LLM CLI](#use-astra-with-the-llm-cli) | [extra-openai-models.yaml](llm/extra-openai-models.yaml) | `python3 discover.py gpt-6.3-astra --format llm` |
+| [JavaScript](#one-responses-request-with-javascript) | [responses.mjs](responses.mjs) | Set `INFER_MODEL` to a listed selector |
+| [Python](#one-responses-request-with-python) | [responses.py](responses.py) | Set `INFER_MODEL` to a listed selector |
 
-The examples contain no API key. [Create your Infer account](https://infer.flow7.org/signup?utm_source=github&utm_medium=referral&utm_campaign=infer-organic-202609&utm_content=c01-github-client-examples), verify your email, add wallet credit, then create an Infer API key. Keep that key in your environment rather than saving it in a committed file. These examples can incur normal usage charges when you run them with a funded account.
+To use another eligible model, replace `gpt-6.3-astra` with its slug. For instance, `python3 discover.py gemini-4-neon --format zed` prints a Zed configuration. Review the output and merge the relevant entries into your settings. Preserve existing models and providers.
 
-## One Responses request with JavaScript
-
-Use Node.js 22 or newer. No package installation is needed. This example runs in a terminal or server process. Keep your Infer key out of browser bundles and public code.
-
-**[Create your Infer account for JavaScript](https://infer.flow7.org/signup?utm_source=github&utm_medium=referral&utm_campaign=infer-organic-202609&utm_content=c03-javascript-responses).** Verify your email, add wallet credit, and create an API key. Set a daily or monthly spending cap on that key, then supply it through the `INFER_API_KEY` environment variable.
-
-```bash
-node responses.mjs "In one sentence, explain what a software regression is."
-```
-
-To choose Sol:
-
-```bash
-INFER_MODEL=infer/gpt-5.6-sol:low-cost node responses.mjs "In one sentence, explain what a software regression is."
-```
-
-The example uses [Node.js fetch](https://nodejs.org/api/globals.html#fetch) to make one non-streaming Responses request with a 1,024-token output cap and a 90-second client timeout. The token cap is not a dollar budget. A timeout does not guarantee the service stopped work, so check Infer usage before retrying. The client never retries automatically and rejects HTTP redirects.
-
-Test it without a key or wallet charge:
-
-```bash
-node test_responses.mjs
-```
-
-Tests replace the HTTP transport. They cover the endpoint, both model selectors, output cap, missing inputs, incomplete output, HTTP errors, timeout, malformed JSON and secret-safe error messages. No live paid JavaScript request was made during validation.
-
-## One Responses request with Python
-
-Requires Python 3.9 or newer. Set `INFER_API_KEY` in your local environment using your preferred secret manager or shell. The default model is `infer/gpt-6-astra:low-cost`.
-
-```bash
-python3 responses.py "In one sentence, explain what a software regression is."
-```
-
-To use Sol instead:
-
-```bash
-INFER_MODEL=infer/gpt-5.6-sol:low-cost python3 responses.py "In one sentence, explain what a software regression is."
-```
-
-The client sends a non-streaming request to `https://infer.flow7.org/v1/responses` with a 1,024-token output cap. This is a token cap, not a dollar budget. Input and other applicable token charges still apply. If a request times out, check your Infer usage before retrying because the service may already have received it.
+**Before sending a paid prompt**, [create an Infer account](https://infer.flow7.org/signup?utm_source=github&utm_medium=referral&utm_campaign=infer-client-examples&utm_content=quickstart), verify your email, add wallet credit (from $5) and create a key. Set a daily or monthly cap. Keep keys out of source control and browser code. Agent tasks can send multiple requests.
 
 ## Use the models in OpenCode
 
-Merge the `provider.infer` section from [opencode.json](opencode.json) into your existing project or user configuration, then select the model. Preserve any other providers and project settings already in your configuration.
+Check `opencode --version` first. Set `INFER_API_KEY` in the environment that launches OpenCode.
 
-The default choice is `infer/gpt-6-astra:low-cost`. To choose Sol, set the top-level `model` field to `infer/gpt-5.6-sol:low-cost`.
+- **OpenCode 2** uses `providers.infer`. Merge the [OpenCode 2 example](opencode-2/opencode.json) and select `infer/gpt-6.3-astra:low-cost`. You can also use [Infer's configuration generator](https://infer.flow7.org/integrations/opencode?model=gpt-6.3-astra&route=low-cost&utm_source=github&utm_medium=referral&utm_campaign=infer-client-examples&utm_content=opencode#opencode-generator).
+- **OpenCode 1** uses `provider.infer`. Run `python3 discover.py gpt-6.3-astra --format opencode1` for Astra 6.3. The [original example](opencode.json) keeps GPT-6 Astra and GPT-5.6 Sol. The model map omits the `infer/` prefix and each `id` preserves the full selector.
 
-The configuration uses `@ai-sdk/openai`, Infer's `/v1` base URL, and `{env:INFER_API_KEY}`. The keys inside `provider.infer.models` omit the leading `infer/`; each model's `id` keeps the complete Infer API selector. This follows Infer's [public OpenCode configuration generator](https://infer.flow7.org/opencode).
+## Use Astra in Zed
 
-OpenCode agent tasks can make several requests. Review your account usage and task scope as you work.
+Merge [the Zed example](zed/settings.json) under `language_models.openai_compatible` in your user settings. Enter your Infer key in [Zed's provider settings](https://zed.dev/docs/ai/use-api-access#openai-compatible), then select **GPT-6.3 Astra · Low cost** in the agent panel. The configuration selects Responses and uses the catalog's context window. The generator skips configuration if that limit is unknown.
+
+## Use Astra with the LLM CLI
+
+Run `llm keys path` to find the directory containing your keys file. In that directory, add [this list item](llm/extra-openai-models.yaml) to `extra-openai-models.yaml`. Use a [version of LLM with Responses support](https://llm.datasette.io/en/stable/other-models.html#openai-compatible-models). The first command below checks registration locally. The second prompts for your key and stores it locally. The last sends a paid request.
+
+```bash
+llm models -m infer/gpt-6.3-astra:low-cost
+llm keys set infer
+llm -m infer/gpt-6.3-astra:low-cost --no-stream --no-log -o max_tokens 1024 "What is a regression test?"
+```
+
+## One Responses request with JavaScript
+
+Use Node.js 22 or newer with `INFER_API_KEY` in your environment.
+
+```bash
+INFER_MODEL=infer/gpt-6.3-astra:low-cost node responses.mjs "What is a regression test?"
+```
+
+## One Responses request with Python
+
+Use Python 3.9 or newer with `INFER_API_KEY` in your environment.
+
+```bash
+INFER_MODEL=infer/gpt-6.3-astra:low-cost python3 responses.py "What is a regression test?"
+```
+
+Both scripts send one non-streaming request with a 1,024-token output cap and a 90-second client timeout. Input and other applicable charges still apply. Check usage before retrying a timeout. The scripts never retry automatically. Both still default to `infer/gpt-6-astra:low-cost` if you omit `INFER_MODEL`. Set it to `infer/gpt-5.6-sol:low-cost` for Sol.
 
 ## Verify the example without spending credit
 
 ```bash
-python3 -m unittest -v test_responses.py
+python3 -m unittest -v
+node --test test_responses.mjs
 ```
 
-These tests mock the HTTP transport. They check the exact selector and endpoint, response text extraction, missing-key handling, and an HTTP failure without retries or key output. No live paid Infer request was made to validate this repository. The OpenCode configuration was checked against Infer's public generator, but this repository does not claim a completed paid OpenCode run.
+The tests use local fixtures and mocked requests. They check the model IDs, configuration examples, output caps and error handling. They also check that unavailable routes are skipped.
 
 ## Sources and support
 
-- [Current model availability and prices](https://infer.flow7.org/models) · [Catalog JSON](https://infer.flow7.org/api/public/catalog)
-- [Infer API documentation](https://infer.flow7.org/docs#responses)
-- [Infer OpenCode setup](https://infer.flow7.org/opencode)
-- Business support: infer@flow7.org
+- [Current prices](https://infer.flow7.org/models) · [API documentation](https://infer.flow7.org/docs#responses) · [Wallet and refunds](https://infer.flow7.org/brief)
+- Contact infer@flow7.org
 
-Example code is available under the [MIT License](LICENSE). Infer usage is governed by Infer's own service terms.
+The Infer team maintains these examples under the [MIT License](LICENSE). Each client is an independent project. Infer's service terms apply to API usage.

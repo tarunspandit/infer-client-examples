@@ -1,0 +1,22 @@
+{
+  "language_models": {
+    "openai_compatible": {
+      "infer": {
+        "api_url": "https://infer.flow7.org/v1",
+        "available_models": [
+          {
+            "name": "infer/gpt-6.3-astra:low-cost",
+            "display_name": "GPT-6.3 Astra · Low cost",
+            "max_tokens": 271999,
+            "capabilities": {
+              "tools": true,
+              "images": false,
+              "parallel_tool_calls": false,
+              "chat_completions": false
+            }
+          }
+        ]
+      }
+    }
+  }
+}
