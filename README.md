@@ -1,6 +1,6 @@
 # Infer client examples
 
-Run **GPT-6 Astra** and **GPT-5.6 Sol** through **Infer by Flow7** using pay-as-you-go wallet credit. The currently available **Low cost** options offer these USD rates per million tokens:
+Run **GPT-6 Astra** and **GPT-5.6 Sol** through **[Infer by Flow7](https://infer.flow7.org/)** using pay-as-you-go wallet credit. The currently available **Low cost** options offer these USD rates per million tokens:
 
 - **GPT-6 Astra:** $1.18 input, $0.12 cached input, and $4.42 output per million tokens.
 - **GPT-5.6 Sol:** $0.59 input, $0.06 cached input, and $2.65 output per million tokens.
@@ -81,7 +81,7 @@ These tests mock the HTTP transport. They check the exact selector and endpoint,
 
 ## Sources and support
 
-- [Current model availability and prices](https://infer.flow7.org/api/public/catalog)
+- [Current model availability and prices](https://infer.flow7.org/models) · [Catalog JSON](https://infer.flow7.org/api/public/catalog)
 - [Infer API documentation](https://infer.flow7.org/docs#responses)
 - [Infer OpenCode setup](https://infer.flow7.org/opencode)
 - Business support: infer@flow7.org
