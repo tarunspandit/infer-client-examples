@@ -25,8 +25,10 @@ class DiscoveryTest(unittest.TestCase):
         self.tier = {
             "selector": SELECTOR,
             "available": True,
-            "input_per_million_usd": 0.9,
-            "output_per_million_usd": 3.1,
+            "input_per_million_usd": 0.95,
+            "cached_input_per_million_usd": 0.05,
+            "cache_write_per_million_usd": 1.18,
+            "output_per_million_usd": 3.54,
             "request_usd": 0,
             "generation": None,
             "runtime": {
@@ -41,7 +43,7 @@ class DiscoveryTest(unittest.TestCase):
             "slug": SLUG,
             "kind": "exact",
             "tiers": {"low-cost": self.tier},
-            "runtime": {"max_context_tokens": 271999},
+            "runtime": {"max_context_tokens": 271999, "max_output_tokens": 128000},
         }
         self.catalog = dict(
             **header, currency="USD", unit="per_million_tokens", live_available=True, models=[self.model]
@@ -123,6 +125,13 @@ class DiscoveryTest(unittest.TestCase):
         for client in ("opencode", "opencode1", "llm", "zed"):
             result = discover.config("future-text", routes["future-text"], client)
             self.assertIn("infer/future-text:low-cost", str(result))
+
+    def test_price_guard(self):
+        for field, value in (("cached_input_per_million_usd", None), ("cache_write_per_million_usd", -1)):
+            with patch.dict(self.tier, {field: value}), self.assertRaises(ValueError):
+                self.routes()
+        self.tier["cache_write_per_million_usd"] = 0
+        self.assertEqual(self.routes()[SLUG]["cost"]["cache"]["write"], 0.95)
 
     def test_known_context_required_for_zed(self):
         self.tier["runtime"]["max_context_tokens"] = 8192

@@ -2,6 +2,12 @@
 
 Use [GPT-6.3 Astra](https://infer.flow7.org/models/gpt-6.3-astra?utm_source=github&utm_medium=referral&utm_campaign=infer-client-examples&utm_content=astra-prices) with OpenCode, Zed, Mastra, the LLM CLI, Python or JavaScript. [Infer by Flow7](https://infer.flow7.org/) accepts the full model ID `infer/gpt-6.3-astra:low-cost` at `https://infer.flow7.org/v1/responses`.
 
+## Price a coding session before you switch
+
+Use the [OpenCode cost calculator](https://infer.flow7.org/tools/opencode-cost?utm_source=github&utm_medium=referral&utm_campaign=infer-client-examples&utm_content=calculator) with an OpenCode 2 export or manual token counts. Your export stays in your browser. The [reproducible example](benchmark/) covers three small Python fixes, a measured local replay and a script that prices the six requests at current rates.
+
+Download [OpenCode 2 settings](https://infer.flow7.org/downloads/opencode.json) or [Pi settings](https://infer.flow7.org/downloads/pi-models.json) for compatible live routes. Both files are generated from the current catalog when requested. Review and merge the models you want. Keep your other settings, default model and credentials. Refresh the file to pick up new releases and prices. The checked-in Astra example uses the December 16, 2026 snapshot.
+
 ## Check prices and availability without a key
 
 From the repository root, run [discover.py](discover.py) with Python 3.9 or newer. It needs only the standard library.
@@ -37,6 +43,16 @@ Check `opencode --version` first. Set `INFER_API_KEY` in the environment that la
 
 - **OpenCode 2** uses `providers.infer`. Merge the [OpenCode 2 example](opencode-2/opencode.json) and select `infer/gpt-6.3-astra:low-cost`. You can also use [Infer's configuration generator](https://infer.flow7.org/integrations/opencode?model=gpt-6.3-astra&route=low-cost&utm_source=github&utm_medium=referral&utm_campaign=infer-client-examples&utm_content=opencode#opencode-generator).
 - **OpenCode 1** uses `provider.infer`. Run `python3 discover.py gpt-6.3-astra --format opencode1` for Astra 6.3. The [original example](opencode.json) keeps GPT-6 Astra and GPT-5.6 Sol. The model map omits the `infer/` prefix and each `id` preserves the full selector.
+
+## Use Astra in Pi
+
+Merge the entries you want into `providers.infer` in `~/.pi/agent/models.json`. Keep the literal `$INFER_API_KEY` reference and set the variable in your shell. You can generate just one model with [Infer Setup](https://infer.flow7.org/setup).
+
+```bash
+npx --yes https://infer.flow7.org/downloads/infer-setup-0.2.1.tgz export pi --model infer/gpt-6.3-astra:low-cost
+```
+
+To start a paid session after setup, run `pi --provider infer --model infer/gpt-6.3-astra:low-cost`.
 
 ## Use Astra in Zed
 

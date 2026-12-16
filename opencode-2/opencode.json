@@ -13,7 +13,19 @@
       },
       "models": {
         "gpt-6.3-astra:low-cost": {
-          "name": "GPT-6.3 Astra · Low cost"
+          "name": "GPT-6.3 Astra · Low cost",
+          "cost": {
+            "input": 0.95,
+            "output": 3.54,
+            "cache": {
+              "read": 0.05,
+              "write": 1.18
+            }
+          },
+          "limit": {
+            "context": 271999,
+            "output": 128000
+          }
         }
       }
     }

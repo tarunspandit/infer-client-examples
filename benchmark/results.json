@@ -1,0 +1,47 @@
+[
+  {
+    "task": "pagination",
+    "requests": [
+      {
+        "input": 5039,
+        "output": 54
+      },
+      {
+        "input": 5153,
+        "output": 4
+      }
+    ],
+    "local_seconds": 0.609,
+    "regression": "failed before, passed after"
+  },
+  {
+    "task": "duplicates",
+    "requests": [
+      {
+        "input": 5019,
+        "output": 48
+      },
+      {
+        "input": 5125,
+        "output": 4
+      }
+    ],
+    "local_seconds": 0.596,
+    "regression": "failed before, passed after"
+  },
+  {
+    "task": "intervals",
+    "requests": [
+      {
+        "input": 5050,
+        "output": 77
+      },
+      {
+        "input": 5185,
+        "output": 4
+      }
+    ],
+    "local_seconds": 0.605,
+    "regression": "failed before, passed after"
+  }
+]

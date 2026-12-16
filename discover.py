@@ -56,6 +56,8 @@ def discover(catalog, status):
             or tier["available"] is not True
             or model["kind"] != "exact"
             or slug not in healthy
+            or re.search(r"(?:^|-)(?:image|nano-banana)(?:-|$)", slug, re.I)
+            or model.get("runtime", {}).get("status", "operational") != "operational"
             or tier.get("generation") is not None
             or tier.get("request_usd") != 0
         ):
@@ -66,6 +68,8 @@ def discover(catalog, status):
             or runtime["streaming"] is not True
             or runtime["responses_api"] is not True
             or runtime["tools"] is not True
+            or runtime.get("image_generation")
+            or runtime.get("video_generation")
         ):
             continue
         selector = tier["selector"]
@@ -81,7 +85,16 @@ def discover(catalog, status):
         context = runtime.get("max_context_tokens")
         if context is None:
             context = model["runtime"].get("max_context_tokens")
+        output = runtime.get("max_output_tokens") or model["runtime"].get("max_output_tokens")
+        read = tier.get("cached_input_per_million_usd")
+        write = tier.get("cache_write_per_million_usd")
+        if write is None or (type(write) in (int, float) and write == 0):
+            write = prices[0]
+        if not all(type(p) in (int, float) and math.isfinite(p) and p >= 0 for p in (read, write)):
+            continue
         routes[slug] = {
+            "cost": {"input": prices[0], "output": prices[1], "cache": {"read": read, "write": write}},
+            "max_output_tokens": output,
             "selector": selector,
             "input_per_million_usd": prices[0],
             "output_per_million_usd": prices[1],
@@ -123,13 +136,17 @@ def config(slug, route, client):
         return {"language_models": {"openai_compatible": {"infer": provider}}}
     doc = {"$schema": "https://opencode.ai/config.json", "model": selector}
     if client == "opencode":
+        entry = {"name": label, "cost": route["cost"]}
+        context, output = route["max_context_tokens"], route["max_output_tokens"]
+        if all(type(x) is int and x > 0 for x in (context, output)):
+            entry["limit"] = {"context": context, "output": min(context, output)}
         doc["providers"] = {
             "infer": {
                 "name": "Infer by Flow7",
                 "env": ["INFER_API_KEY"],
                 "package": "@opencode/ai/providers/openai/responses",
                 "settings": {"baseURL": BASE},
-                "models": {model_id: {"name": label}},
+                "models": {model_id: entry},
             }
         }
     elif client == "opencode1":
