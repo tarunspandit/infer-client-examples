@@ -42,3 +42,27 @@ python3 benchmark/price.py --results .venv/infer-replay.json
 [The harness](replay.py) starts a fresh temporary project per task and uses a dummy key. No account or Infer credentials are required. The tokenizer may download its vocabulary on first use. We count the compact JSON of instructions, input and tool definitions with `o200k_base`, then count patch arguments and final text. Machine paths and tool metadata can change token counts. Elapsed time includes local CLI startup and tool execution.
 
 These tests measure whether OpenCode applies each reference patch. They cannot measure model quality, network latency, exact provider tokenization or the number of attempts a live model would need. For real charges see your receipt. [Earlier paid integration checks](https://infer.flow7.org/notes/codex-opencode-live-responses-record) cover other versions.
+
+## Compare real responses on the four Astra routes
+
+[compare.py](compare.py) is a separate API test. It asks GPT-6.3 Astra for three counterexamples that expose bugs in pagination, deduplication and interval overlap. Each route gets the same prompt in one request, with a 512-token output limit. The grader reads JSON and checks each answer against both the correct and the buggy behavior. It never runs generated code.
+
+Preview the four routes and their planned cost allowance for free. This command only reads [public prices](https://infer.flow7.org/models/gpt-6.3-astra). It works with Python 3.10 or newer and no dependencies.
+
+```sh
+python3 benchmark/compare.py
+```
+
+**Optional paid run.** Each invocation can spend wallet credit. Use a fresh dedicated key from [Infer](https://infer.flow7.org/app) with daily and monthly limits each set to a positive amount no higher than $0.25. Check both limits in Infer first. Zero disables a limit. Only the server enforces these limits. The preview uses published rates, an input allowance and the maximum output length. The script cannot verify your key limits.
+
+Set `INFER_API_KEY` privately in your environment. Once you have checked the limits and approved the charges, run the following command once.
+
+```sh
+python3 benchmark/compare.py --paid --confirm-key-cap
+```
+
+Each result includes the route, three pass/fail checks, time to receive the complete response, token counts and the charge in USD. The script checks the request ID, model, route, token counts, price version and charge against the stored receipt. It excludes receipt lookup time from the timing. It omits the key, receipt IDs and model output from the report. An incomplete answer scores zero and can still incur a charge.
+
+If any request times out or a receipt check fails, the run stops. Check the wallet and usage history before running again. A new invocation starts a fresh billable run. Revoke the dedicated key when finished.
+
+One sample per route can expose a setup or billing problem. It cannot establish typical latency, model quality or equivalence between routes. The OpenCode replay above measures a different workload.
